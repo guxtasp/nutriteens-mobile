@@ -13,8 +13,6 @@ type Props = {
   visivel: boolean;
   itens: ItemCarrinhoAlimento[];
   onFechar: () => void;
-  onIncrementar: (alimentoId: string) => void;
-  onDecrementar: (alimentoId: string) => void;
   onRemover: (alimentoId: string) => void;
   onRegistrar: () => void;
   registrando: boolean;
@@ -24,7 +22,7 @@ type Props = {
 };
 
 export default function CarrinhoAlimentosSheet({
-  visivel, itens, onFechar, onIncrementar, onDecrementar, onRemover, onRegistrar, registrando, diaRegistro, onMudarDia,
+  visivel, itens, onFechar, onRemover, onRegistrar, registrando, diaRegistro, onMudarDia,
 }: Props) {
   // folha presa embaixo: o respiro soma a barra do Android (edge-to-edge); ver shared/utils/areaSegura.ts
   const respiroFolha = useRespiroInferior(32);
@@ -65,7 +63,8 @@ export default function CarrinhoAlimentosSheet({
 
           <View style={styles.cabecalho}>
             <View style={styles.badge}>
-              <AppText style={styles.badgeTexto}>Lista</AppText>
+              {/* "Lista" não dizia o que era: é o prato que a pessoa está montando */}
+              <AppText style={styles.badgeTexto}>Meu prato</AppText>
               <View style={styles.contador}>
                 <AppText style={styles.contadorTexto}>{itens.length}</AppText>
               </View>
@@ -81,17 +80,13 @@ export default function CarrinhoAlimentosSheet({
                   <AppText style={styles.itemClassificacao}>{item.alimento.classificacao_nova.replace(/_/g, ' ')}</AppText>
                 </View>
 
-                <View style={styles.quantidadeControle}>
-                  <Pressable onPress={() => onDecrementar(item.alimento.id)} hitSlop={8} style={styles.botaoQtd}>
-                    <Ionicons name="remove" size={14} color={colors.primaryDark} />
-                  </Pressable>
-                  <AppText style={styles.quantidadeTexto}>{item.quantidade}</AppText>
-                  <Pressable onPress={() => onIncrementar(item.alimento.id)} hitSlop={8} style={styles.botaoQtd}>
-                    <Ionicons name="add" size={14} color={colors.primaryDark} />
-                  </Pressable>
-                </View>
-
-                <Pressable onPress={() => onRemover(item.alimento.id)} hitSlop={8} style={{ marginLeft: 10 }}>
+                {/* sem "– n +": o registro é só de presença (D11) */}
+                <Pressable
+                  onPress={() => onRemover(item.alimento.id)}
+                  style={styles.botaoTirar}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tirar ${item.alimento.nome} do prato`}
+                >
                   <Ionicons name="close" size={18} color={colors.primaryDark} />
                 </Pressable>
               </View>
@@ -102,8 +97,10 @@ export default function CarrinhoAlimentosSheet({
             style={[styles.botao, itens.length > 0 && !registrando ? styles.botaoAtivo : styles.botaoInativo]}
             onPress={onRegistrar}
             disabled={itens.length === 0 || registrando}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: itens.length === 0 || registrando, busy: registrando }}
           >
-            <AppText style={styles.botaoTexto}>REGISTRAR</AppText>
+            <AppText style={styles.botaoTexto}>{registrando ? 'REGISTRANDO...' : 'REGISTRAR'}</AppText>
           </Pressable>
         </Pressable>
       </Animated.View>
@@ -119,22 +116,21 @@ const styles = StyleSheet.create({
   cabecalho: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badgeTexto: { fontFamily: typography.bold, fontSize: 16, color: colors.primaryDark },
-  contador: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#8BC34A', alignItems: 'center', justifyContent: 'center' },
+  contador: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
   contadorTexto: { fontFamily: typography.bold, fontSize: 11, color: '#fff' },
   hoje: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hojeTexto: { fontFamily: typography.bold, fontSize: 16, color: colors.primaryDark },
   item: {
     flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1, borderColor: '#D9E2E8', borderRadius: 10,
+    borderWidth: 1, borderColor: colors.bordaSuave, borderRadius: 10,
     paddingVertical: 10, paddingHorizontal: 14, marginBottom: 10,
   },
   itemNome: { fontFamily: typography.bold, fontSize: 14, color: colors.primaryDark },
-  itemClassificacao: { fontFamily: typography.regular, fontSize: 11, color: '#7A8B94', marginTop: 2, textTransform: 'capitalize' },
-  quantidadeControle: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F2F5F3', borderRadius: 12, paddingHorizontal: 6, paddingVertical: 4 },
-  botaoQtd: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
-  quantidadeTexto: { fontFamily: typography.bold, fontSize: 13, color: colors.primaryDark, minWidth: 14, textAlign: 'center' },
+  itemClassificacao: { fontFamily: typography.regular, fontSize: 11, color: colors.textoSuave, marginTop: 2, textTransform: 'capitalize' },
+  botaoTirar: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   botao: { borderRadius: 24, paddingVertical: 14, alignItems: 'center', marginTop: 12 },
-  botaoAtivo: { backgroundColor: '#8BC34A' },
+  // texto branco no verde claro dava 2,1:1; no verde-escuro dá 10:1
+  botaoAtivo: { backgroundColor: colors.primaryDark },
   botaoInativo: { backgroundColor: '#D9E2E8' },
   botaoTexto: { fontFamily: typography.bold, fontSize: 13, color: '#fff' },
 });

@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
   },
   instrucaoFinal: { fontFamily: typography.bold, color: colors.primaryDark },
@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
     borderColor: colors.primaryDark,
   },
   cartaErrada: {
-    borderColor: colors.exercicioErro,
-    backgroundColor: 'rgba(255, 69, 64, 0.10)',
+    borderColor: colors.exercicioQuase,
+    backgroundColor: colors.exercicioQuaseTransl,
   },
   cartaAchada: {
     backgroundColor: 'rgba(139, 207, 74, 0.16)',

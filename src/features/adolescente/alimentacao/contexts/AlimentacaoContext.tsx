@@ -12,9 +12,10 @@ import { ehErroDeRede } from '../../../../shared/offline/erroRede';
 
 interface AlimentacaoContextValue {
   carrinho: ItemCarrinhoAlimento[];
+  /** coloca no prato; se já estiver, não faz nada (receitas, alimento recém-cadastrado) */
   adicionarAoCarrinho: (alimento: Alimento) => void;
-  incrementarItem: (alimentoId: string) => void;
-  decrementarItem: (alimentoId: string) => void;
+  /** toque na lista de busca: coloca no prato ou tira, se já estiver */
+  alternarNoCarrinho: (alimento: Alimento) => void;
   removerDoCarrinho: (alimentoId: string) => void;
   limparCarrinho: () => void;
   registrarCarrinho: (tipo: TipoRefeicao) => Promise<ResultadoRegistro | null>;
@@ -39,35 +40,27 @@ export function AlimentacaoProvider({ children }: { children: ReactNode }) {
   const [enviando, setEnviando] = useState(false);
   const [diaRegistro, setDiaRegistro] = useState<string | null>(null);
 
-  // toca em "+" num alimento já no carrinho -> incrementa em vez de duplicar linha
+  // Registro de presença, sem quantidade (D11): cada alimento entra no prato uma vez só.
   const adicionarAoCarrinho = useCallback((alimento: Alimento) => {
     // o som fica fora do setCarrinho: o atualizador pode rodar mais de uma vez
     tocarSom('pop');
-    setCarrinho((atual) => {
-      const existente = atual.find((item) => item.alimento.id === alimento.id);
-      if (existente) {
-        return atual.map((item) =>
-          item.alimento.id === alimento.id ? { ...item, quantidade: item.quantidade + 1 } : item
-        );
+    setCarrinho((atual) =>
+      atual.some((item) => item.alimento.id === alimento.id) ? atual : [...atual, { alimento, quantidade: 1 }]
+    );
+  }, []);
+
+  // tocar de novo num alimento que já está no prato tira ele (sem precisar abrir a folha)
+  const alternarNoCarrinho = useCallback(
+    (alimento: Alimento) => {
+      const jaEsta = carrinho.some((item) => item.alimento.id === alimento.id);
+      if (jaEsta) {
+        setCarrinho((atual) => atual.filter((item) => item.alimento.id !== alimento.id));
+      } else {
+        adicionarAoCarrinho(alimento);
       }
-      return [...atual, { alimento, quantidade: 1 }];
-    });
-  }, []);
-
-  const incrementarItem = useCallback((alimentoId: string) => {
-    tocarSom('pop');
-    setCarrinho((atual) =>
-      atual.map((item) => (item.alimento.id === alimentoId ? { ...item, quantidade: item.quantidade + 1 } : item))
-    );
-  }, []);
-
-  const decrementarItem = useCallback((alimentoId: string) => {
-    setCarrinho((atual) =>
-      atual
-        .map((item) => (item.alimento.id === alimentoId ? { ...item, quantidade: item.quantidade - 1 } : item))
-        .filter((item) => item.quantidade > 0)
-    );
-  }, []);
+    },
+    [carrinho, adicionarAoCarrinho]
+  );
 
   const removerDoCarrinho = useCallback((alimentoId: string) => {
     setCarrinho((atual) => atual.filter((item) => item.alimento.id !== alimentoId));
@@ -113,8 +106,7 @@ export function AlimentacaoProvider({ children }: { children: ReactNode }) {
       value={{
         carrinho,
         adicionarAoCarrinho,
-        incrementarItem,
-        decrementarItem,
+        alternarNoCarrinho,
         removerDoCarrinho,
         limparCarrinho,
         registrarCarrinho,

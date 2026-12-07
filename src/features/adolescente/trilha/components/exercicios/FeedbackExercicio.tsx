@@ -1,6 +1,6 @@
 // src/features/adolescente/trilha/components/exercicios/FeedbackExercicio.tsx
 import React, { useEffect, useMemo } from 'react';
-import { LayoutChangeEvent, View, StyleSheet } from 'react-native';
+import { AccessibilityInfo, LayoutChangeEvent, View, StyleSheet } from 'react-native';
 import { MotiView } from 'moti';
 import { Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,9 +18,10 @@ const LARGURA_BOTAO = '60%';
 // tamanho do Broxis que espia pela quina do painel
 const TAMANHO_MASCOTE = 88;
 
-// tons do erro: o vermelho da marca fica claro demais pra texto sobre o rosa
-const ERRO_TEXTO = '#B3231F';
-const ERRO_RELEVO = '#C42B27';
+// "Quase!" em âmbar (tokens exercicioQuase* em colors.ts): mesmo tom do teste das vitaminas e
+// sem o vermelho de "errado" (regra 4 do AGENTS.md: feedback sem julgamento)
+const ERRO_TEXTO = colors.exercicioQuaseTexto;
+const ERRO_RELEVO = colors.exercicioQuaseRelevo;
 
 const MENSAGENS_ACERTO = ['Mandou bem!', 'Arrasou!', 'Na mosca!', 'Isso aí!'];
 const MENSAGENS_ERRO = ['Quase lá!', 'Calma, acontece!', 'Ops, não foi dessa vez'];
@@ -59,10 +60,16 @@ export default function FeedbackExercicio({ acertou, explicacao, onContinuar, on
     return lista[Math.floor(Math.random() * lista.length)];
   }, [acertou]);
 
+  // o painel sobe longe do foco do leitor de tela: anuncia o resultado e a dica
+  useEffect(() => {
+    const dica = !acertou && explicacao ? ` Dica do Bróxis: ${explicacao}` : '';
+    AccessibilityInfo.announceForAccessibility(`${titulo}${dica}`);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const corTitulo = acertou ? colors.primaryDark : ERRO_TEXTO;
-  const corBotao = acertou ? colors.primary : colors.exercicioErro;
+  const corBotao = acertou ? colors.primary : colors.exercicioQuaseTexto;
   const corRelevo = acertou ? colors.primaryShadow : ERRO_RELEVO;
-  const corSelo = acertou ? colors.primary : colors.exercicioErro;
+  const corSelo = acertou ? colors.primary : colors.exercicioQuase;
   const mostrarDica = !acertou && !!explicacao;
 
   function handleLayout(e: LayoutChangeEvent) {
@@ -77,7 +84,7 @@ export default function FeedbackExercicio({ acertou, explicacao, onContinuar, on
       transition={{ type: 'timing', duration: 340, easing: Easing.out(Easing.cubic) }}
       style={[
         styles.painel,
-        { backgroundColor: acertou ? colors.exercicioAcertoFundo : colors.exercicioErroSuave },
+        { backgroundColor: acertou ? colors.exercicioAcertoFundo : colors.exercicioQuaseFundo },
         // a cor continua por baixo da área segura; o botão fica acima dela
         { paddingBottom: Math.max(insets.bottom + 8, 24) },
       ]}
@@ -105,7 +112,8 @@ export default function FeedbackExercicio({ acertou, explicacao, onContinuar, on
         style={styles.cabecalho}
       >
         <View style={[styles.selo, { backgroundColor: corSelo }]}>
-          <Ionicons name={acertou ? 'checkmark' : 'close'} size={20} color={colors.white} />
+          {/* lâmpada no lugar do X: o painel traz uma dica, não uma bronca */}
+          <Ionicons name={acertou ? 'checkmark' : 'bulb'} size={20} color={colors.white} />
         </View>
         <AppText style={[styles.titulo, { color: corTitulo }]} numberOfLines={2}>
           {titulo}
@@ -119,7 +127,7 @@ export default function FeedbackExercicio({ acertou, explicacao, onContinuar, on
           transition={{ type: 'timing', duration: 260, delay: 230 }}
           style={styles.dica}
         >
-          <AppText style={[styles.dicaRotulo, { color: ERRO_TEXTO }]}>DICA DO BROXIS</AppText>
+          <AppText style={[styles.dicaRotulo, { color: ERRO_TEXTO }]}>DICA DO BRÓXIS</AppText>
           <AppText style={[styles.dicaTexto, { color: ERRO_TEXTO }]}>{explicacao}</AppText>
         </MotiView>
       )}
@@ -133,7 +141,8 @@ export default function FeedbackExercicio({ acertou, explicacao, onContinuar, on
           label={acertou ? 'CONTINUAR' : 'ENTENDI!'}
           size="compact"
           backgroundColor={corBotao}
-          textColor={colors.white}
+          // branco sobre o verde claro dava 1,9:1; o verde-escuro dá 5,5:1
+          textColor={acertou ? colors.primaryDark : colors.white}
           shadowColor={corRelevo}
           fullWidth={false}
           onPress={onContinuar}

@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../../shared/theme/colors';
 import { typography } from '../../../shared/theme/typography';
 import { AppText } from '../../../shared/ui/AppText';
+import { ErroCampo } from '../../../shared/ui/ErroCampo';
 
 export interface OpcaoSelecao {
   label: string;
@@ -22,6 +23,8 @@ interface CampoSelecaoProps {
   value: string | null;
   onChange: (value: string) => void;
   hasError?: boolean;
+  /** mensagem mostrada logo abaixo do campo (também marca a borda de erro) */
+  erro?: string | null;
 }
 
 export function CampoSelecao({
@@ -31,6 +34,7 @@ export function CampoSelecao({
   value,
   onChange,
   hasError,
+  erro,
 }: CampoSelecaoProps) {
   const insets = useSafeAreaInsets();
   const [aberto, setAberto] = useState(false);
@@ -53,7 +57,7 @@ export function CampoSelecao({
 
       <Pressable
         onPress={abrir}
-        style={[styles.campo, hasError && styles.campoErro]}
+        style={[styles.campo, (hasError || !!erro) && styles.campoErro]}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityValue={{ text: selecionada ? selecionada.label : 'Nenhuma opção escolhida' }}
@@ -67,6 +71,7 @@ export function CampoSelecao({
         </AppText>
         <Feather name="chevron-down" size={22} color={colors.primaryDark} />
       </Pressable>
+      <ErroCampo mensagem={erro} />
 
       <Modal
         visible={aberto}

@@ -44,6 +44,40 @@ export function etapa2Erro(d: DadosCadastro): string | null {
   );
 }
 
+/** Campos do cadastro que podem mostrar erro embaixo de si. */
+export type CampoCadastro = 'nome' | 'dataNascimento' | 'genero' | 'tipoEscola' | 'email' | 'password' | 'aceitouTermos';
+export type ErrosCadastro = Partial<Record<CampoCadastro, string>>;
+
+function semNulos(erros: Record<string, string | null>): ErrosCadastro {
+  const saida: ErrosCadastro = {};
+  for (const [campo, msg] of Object.entries(erros)) {
+    if (msg) saida[campo as CampoCadastro] = msg;
+  }
+  return saida;
+}
+
+/**
+ * Todos os erros da etapa 1 de uma vez, campo a campo. A tela marca cada campo com o próprio
+ * erro (em vez de mostrar só o primeiro num aviso que some), então a pessoa vê tudo o que falta.
+ */
+export function errosEtapa1(d: DadosCadastro): ErrosCadastro {
+  return semNulos({
+    nome: validateNome(d.nome),
+    dataNascimento: validateDataNascimento(d.dataNascimento),
+    genero: d.genero ? null : ERRO_GENERO,
+    tipoEscola: d.tipoEscola ? null : ERRO_ESCOLA,
+  });
+}
+
+/** Todos os erros da etapa 2, campo a campo. */
+export function errosEtapa2(d: DadosCadastro): ErrosCadastro {
+  return semNulos({
+    email: validateEmail(d.email),
+    password: validatePassword(d.password),
+    aceitouTermos: d.aceitouTermos ? null : ERRO_TERMOS,
+  });
+}
+
 export function etapa1Valida(d: DadosCadastro): boolean {
   return etapa1Erro(d) === null;
 }

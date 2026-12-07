@@ -111,7 +111,7 @@ export default function LoginScreen({ navigation }: any) {
 
         <PasswordInput label="Senha" value={password} onChangeText={setPassword} />
 
-        <Pressable onPress={() => navigation.navigate('EsqueciSenha')} accessibilityRole="link">
+        <Pressable onPress={() => navigation.navigate('EsqueciSenha')} accessibilityRole="link" style={styles.linkEsqueci}>
           <AppText style={styles.forgotPassword}>Esqueci minha senha</AppText>
         </Pressable>
 
@@ -163,6 +163,8 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     paddingVertical: 6,
   },
+  // alvo de toque de 44 pt (antes só a altura do texto, ~30 pt)
+  linkEsqueci: { minHeight: 44, justifyContent: 'center' },
   acoes: { gap: 4 },
   linkConta: {
     minHeight: 36,

@@ -82,8 +82,24 @@ export default function AguaSlider({ min = 0, max = 1000, step = 100, valor, onC
     onChange(valores[indice]);
   }
 
+  // Leitor de tela: a régua rolável não era alcançável (cada número era só um toque sem rótulo).
+  // Agora o bloco todo é um controle "ajustável": desliza para cima/baixo e muda de step em step.
+  function aoAcaoAcessibilidade(nome: string) {
+    const atual = Math.max(0, valores.indexOf(valor));
+    const proximo = nome === 'increment' ? atual + 1 : nome === 'decrement' ? atual - 1 : atual;
+    if (proximo !== atual && proximo >= 0 && proximo < valores.length) aoTocarNumero(proximo);
+  }
+
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel="Quantidade de água"
+      accessibilityValue={{ min, max, now: valor, text: `${valor} mililitros` }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => aoAcaoAcessibilidade(e.nativeEvent.actionName)}
+    >
       <View style={styles.reguaWrapper} onLayout={onLayoutWrapper}>
         {larguraContainer > 0 && (
           <View

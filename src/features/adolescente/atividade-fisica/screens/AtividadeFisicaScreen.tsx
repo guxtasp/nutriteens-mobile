@@ -27,7 +27,7 @@ export default function AtividadeFisicaScreen() {
   const navigation = useNavigation<NavigationProp>();
   const onVoltar = useCallback(() => navigation.goBack(), [navigation]);
   const { userId } = useAuth();
-  const { carrinho, adicionarAoCarrinho, removerDoCarrinho, registrarCarrinho, enviando } = useAtividadeFisica();
+  const { carrinho, adicionarAoCarrinho, removerDoCarrinho, mudarDuracao, registrarCarrinho, enviando } = useAtividadeFisica();
 
   const [catalogo, setCatalogo] = useState<AtividadeCatalogo[]>([]);
   const [sheetRegistroRapido, setSheetRegistroRapido] = useState(false);
@@ -117,6 +117,7 @@ export default function AtividadeFisicaScreen() {
         itens={carrinho}
         onFechar={() => setSheetCarrinho(false)}
         onRemover={removerDoCarrinho}
+        onMudarDuracao={mudarDuracao}
         onRegistrar={handleRegistrar}
       />
       <GuiaAtividadeSheet visivel={sheetGuia} onFechar={() => setSheetGuia(false)} />

@@ -39,6 +39,7 @@ export default function BuscaAtividadeScreen() {
     carrinho,
     adicionarAoCarrinho,
     removerDoCarrinho,
+    mudarDuracao,
     buscasRecentes,
     registrarBuscaRecente,
     registrarCarrinho,
@@ -224,6 +225,7 @@ export default function BuscaAtividadeScreen() {
         itens={carrinho}
         onFechar={() => setSheetCarrinho(false)}
         onRemover={removerDoCarrinho}
+        onMudarDuracao={mudarDuracao}
         onRegistrar={handleRegistrar}
       />
 

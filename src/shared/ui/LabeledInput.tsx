@@ -3,28 +3,33 @@ import { View, TextInput, TextInputProps, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { AppText } from './AppText';
+import { ErroCampo } from './ErroCampo';
 
 interface LabeledInputProps extends TextInputProps {
   label: string;
   placeholder?: string;
   hasError?: boolean;
+  /** mensagem mostrada logo abaixo do campo (também marca a borda de erro) */
+  erro?: string | null;
 }
 
 const ERROR_COLOR = colors.error ?? '#C0392B';
 
 // Esse componente é um input com um label acima dele. Ele recebe as props do TextInput, 
 // além de uma prop "label" que é obrigatória e uma prop "placeholder" que é opcional
-export function LabeledInput({ label, placeholder, style, hasError, ...inputProps }: LabeledInputProps) {
+export function LabeledInput({ label, placeholder, style, hasError, erro, ...inputProps }: LabeledInputProps) {
+  const comErro = hasError || !!erro;
   return (
     <View style={styles.wrapper}>
       <AppText style={styles.label}>{label}</AppText>
       <TextInput
-        style={[styles.input, hasError && styles.inputError, style]}
+        style={[styles.input, comErro && styles.inputError, style]}
         placeholder={placeholder}
         placeholderTextColor={colors.placeholder ?? '#9AA5A0'}
         accessibilityLabel={label}
         {...inputProps}
       />
+      <ErroCampo mensagem={erro} />
     </View>
   );
 }

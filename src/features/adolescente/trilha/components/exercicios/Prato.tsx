@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
     marginTop: 22,
     marginBottom: 12,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   cartaoNome: {
     fontFamily: typography.bold,
     fontSize: 11,
-    color: colors.exercicioBorda,
+    color: colors.exercicioOpcaoTexto,
     textAlign: 'center',
   },
   cartaoNomeDentro: { color: colors.primaryDark },

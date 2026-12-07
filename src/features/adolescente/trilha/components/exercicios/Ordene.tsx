@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
     marginBottom: 14,
   },
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   itemSelecionado: { borderColor: colors.primary },
   itemCerto: { borderColor: colors.primary, backgroundColor: 'rgba(139, 207, 74, 0.16)' },
-  itemErrado: { borderColor: colors.exercicioErro, backgroundColor: 'rgba(255, 69, 64, 0.10)', borderBottomColor: colors.exercicioErro },
+  itemErrado: { borderColor: colors.exercicioQuase, backgroundColor: colors.exercicioQuaseTransl, borderBottomColor: colors.exercicioQuase },
   badge: {
     width: 26,
     height: 26,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   badgeVazio: { borderColor: colors.exercicioBorda },
   badgePreenchido: { borderColor: colors.primary, backgroundColor: colors.primary },
   badgeCerto: { borderColor: colors.primary, backgroundColor: colors.primary },
-  badgeErrado: { borderColor: colors.exercicioErro, backgroundColor: colors.exercicioErro },
+  badgeErrado: { borderColor: colors.exercicioQuaseTexto, backgroundColor: colors.exercicioQuaseTexto },
   badgeTexto: { fontFamily: typography.bold, fontSize: 13, color: colors.white },
   itemTexto: {
     flex: 1,

@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
     marginBottom: 14,
   },
@@ -94,17 +94,17 @@ const styles = StyleSheet.create({
   },
   opcaoSelecionada: { borderColor: colors.primary },
   opcaoErrada: {
-    backgroundColor: colors.exercicioErro,
-    borderColor: colors.exercicioErro,
-    borderBottomColor: colors.exercicioErroSuave,
+    backgroundColor: colors.exercicioQuaseFundo,
+    borderColor: colors.exercicioQuase,
+    borderBottomColor: colors.exercicioQuase,
   },
   opcaoTexto: {
     fontFamily: typography.bold,
     fontSize: 14,
-    color: colors.exercicioBorda,
+    color: colors.exercicioOpcaoTexto,
     textAlign: 'center',
     letterSpacing: 0.3,
   },
-  opcaoTextoSelecionada: { color: colors.primary },
-  opcaoTextoErrada: { color: colors.exercicioErroSuave },
+  opcaoTextoSelecionada: { color: colors.destaqueTexto },
+  opcaoTextoErrada: { color: colors.exercicioQuaseTexto },
 });

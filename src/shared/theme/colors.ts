@@ -30,6 +30,15 @@ export const colors = {
   exercicioErro: '#FF4540', // opção errada, título/texto/botão do feedback de erro
   exercicioErroSuave: '#FFAAA8', // fundo do painel de erro e relevo da opção errada
   exercicioAcertoFundo: '#E2F3D3', // fundo do painel de acerto
+  // "Quase!" (resposta que não era a esperada): âmbar, não vermelho. O AGENTS.md pede feedback sem
+  // julgamento, e o teste rápido das vitaminas já usava amarelo e "Quase!"; a trilha usava vermelho,
+  // e o texto rosa sobre vermelho tinha 1,9:1 de contraste (avaliação heurística, H4 e acessibilidade).
+  exercicioQuase: '#C27C00', // borda e selo da opção que não era a esperada (3,4:1 no branco)
+  exercicioQuaseFundo: '#FFF4CC', // fundo do painel "Quase!" e da opção escolhida
+  exercicioQuaseTexto: '#8A5A00', // texto sobre o fundo âmbar (5,4:1) e fundo do botão ENTENDI! (texto branco 5,9:1)
+  exercicioQuaseRelevo: '#5E3D00', // relevo do botão ENTENDI!
+  exercicioQuaseTransl: 'rgba(194, 124, 0, 0.10)', // fundo leve dos cartões/itens marcados como "quase"
+  exercicioOpcaoTexto: '#5F5D5D', // texto das opções ainda não escolhidas (o cinza da borda dava 3,5:1)
 
   trilhaNoBloqueadoFace: '#E5E5E5',
   trilhaNoBloqueadoBorda: '#CFCFCF',

@@ -60,6 +60,7 @@ import MissoesScreen from '../features/adolescente/missoes/screens/MissoesScreen
 import MetricasScreen from '../features/adolescente/metricas/screens/MetricasScreen';
 import AlbumCartasScreen from '../features/adolescente/cartas/screens/AlbumCartasScreen';
 import ExtratoXpScreen from '../features/adolescente/perfil/screens/ExtratoXpScreen';
+import VitrineBroxisScreen from '../features/adolescente/_dev/VitrineBroxisScreen';
 import ApagarDadosScreen from '../features/adolescente/perfil/screens/ApagarDadosScreen';
 import ApagarConfirmarScreen from '../features/adolescente/perfil/screens/ApagarConfirmarScreen';
 import ApagarProntoScreen from '../features/adolescente/perfil/screens/ApagarProntoScreen';
@@ -134,6 +135,8 @@ export type AdolescenteStackParamList = {
   Profile: undefined;
   AlbumCartas: undefined;
   ExtratoXp: undefined;
+  // só em desenvolvimento (__DEV__): vitrine dos momentos do Bróxis
+  VitrineBroxis: undefined;
   // "Apagar meus dados" (fase 5): Pronto recebe o código do registro anônimo
   ApagarDados: undefined;
   ApagarConfirmar: undefined;
@@ -228,6 +231,7 @@ export default function AdolescenteNavigator({ etapaOnboarding }: Props) {
                     <Stack.Screen name="Profile" component={ProfileScreen} />
                     <Stack.Screen name="AlbumCartas" component={AlbumCartasScreen} />
                     <Stack.Screen name="ExtratoXp" component={ExtratoXpScreen} />
+                    {__DEV__ && <Stack.Screen name="VitrineBroxis" component={VitrineBroxisScreen} />}
                     <Stack.Screen name="ApagarDados" component={ApagarDadosScreen} />
                     <Stack.Screen name="ApagarConfirmar" component={ApagarConfirmarScreen} />
                     <Stack.Screen name="ApagarPronto" component={ApagarProntoScreen} options={{ gestureEnabled: false }} />
@@ -288,6 +292,7 @@ export default function AdolescenteNavigator({ etapaOnboarding }: Props) {
                     <Stack.Screen name="Profile" component={ProfileScreen} />
                     <Stack.Screen name="AlbumCartas" component={AlbumCartasScreen} />
                     <Stack.Screen name="ExtratoXp" component={ExtratoXpScreen} />
+                    {__DEV__ && <Stack.Screen name="VitrineBroxis" component={VitrineBroxisScreen} />}
                     <Stack.Screen name="ApagarDados" component={ApagarDadosScreen} />
                     <Stack.Screen name="ApagarConfirmar" component={ApagarConfirmarScreen} />
                     <Stack.Screen name="ApagarPronto" component={ApagarProntoScreen} options={{ gestureEnabled: false }} />

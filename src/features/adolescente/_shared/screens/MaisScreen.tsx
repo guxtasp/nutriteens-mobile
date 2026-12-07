@@ -101,6 +101,28 @@ export default function MaisScreen() {
             <Ionicons name="chevron-forward" size={18} color="#9AA5A0" />
           </Pressable>
 
+          {__DEV__ && (
+            <>
+              <View style={styles.divisor} />
+              {/* só aparece rodando pelo expo start; no build dos alunos __DEV__ é false */}
+              <Pressable
+                style={styles.linha}
+                onPress={() => navigation.navigate('VitrineBroxis')}
+                accessibilityRole="button"
+                accessibilityLabel="Vitrine do Bróxis, só em desenvolvimento"
+              >
+                <View style={styles.iconeCirculo}>
+                  <Ionicons name="construct" size={20} color={colors.primary} />
+                </View>
+                <View style={styles.textos}>
+                  <AppText style={styles.linhaTitulo}>Vitrine do Bróxis (dev)</AppText>
+                  <AppText style={styles.linhaSub}>Testar evolução, sequência e poses</AppText>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#9AA5A0" />
+              </Pressable>
+            </>
+          )}
+
           <View style={styles.divisor} />
 
           <Pressable

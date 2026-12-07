@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
     marginBottom: 14,
   },
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cartaoCerto: { borderColor: colors.primary, backgroundColor: 'rgba(139, 207, 74, 0.16)' },
-  cartaoErrado: { borderColor: colors.exercicioErro, backgroundColor: 'rgba(255, 69, 64, 0.10)' },
+  cartaoErrado: { borderColor: colors.exercicioQuase, backgroundColor: colors.exercicioQuaseTransl },
   itemTexto: {
     fontFamily: typography.semiBold,
     fontSize: 14,
@@ -136,11 +136,11 @@ const styles = StyleSheet.create({
   },
   chipSelecionado: { borderColor: colors.primary, backgroundColor: 'rgba(139, 207, 74, 0.14)' },
   chipCerto: { borderColor: colors.primary, backgroundColor: 'rgba(139, 207, 74, 0.16)' },
-  chipErrado: { borderColor: colors.exercicioErro, backgroundColor: 'rgba(255, 69, 64, 0.10)' },
+  chipErrado: { borderColor: colors.exercicioQuase, backgroundColor: colors.exercicioQuaseTransl },
   chipTexto: {
     fontFamily: typography.semiBold,
     fontSize: 12,
-    color: colors.placeholder,
+    color: colors.textoSuave,
   },
   chipTextoDestacado: { color: colors.exercicioTexto },
 });

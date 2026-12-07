@@ -3,6 +3,8 @@ import {
   etapa1Valida,
   etapa2Erro,
   etapa2Valida,
+  errosEtapa1,
+  errosEtapa2,
   temDadosPreenchidos,
   primeiroNome,
   progressoDaEtapa,
@@ -128,5 +130,33 @@ describe('primeiroNome e progresso', () => {
     expect(progressoDaEtapa(1)).toBe(0.5);
     expect(progressoDaEtapa(2)).toBe(1);
     expect(progressoDaEtapa(5)).toBe(1);
+  });
+});
+
+describe('errosEtapa1 e errosEtapa2 (erro embaixo de cada campo)', () => {
+  it('etapa 1 vazia marca os quatro campos de uma vez', () => {
+    const erros = errosEtapa1(vazio);
+    expect(Object.keys(erros).sort()).toEqual(['dataNascimento', 'genero', 'nome', 'tipoEscola']);
+    expect(erros.genero).toBe(ERRO_GENERO);
+    expect(erros.tipoEscola).toBe(ERRO_ESCOLA);
+  });
+
+  it('etapa 2 vazia marca e-mail, senha e termos', () => {
+    const erros = errosEtapa2(vazio);
+    expect(Object.keys(erros).sort()).toEqual(['aceitouTermos', 'email', 'password']);
+    expect(erros.aceitouTermos).toBe(ERRO_TERMOS);
+  });
+
+  it('o primeiro erro da lista continua igual ao de etapa1Erro/etapa2Erro', () => {
+    const e1 = errosEtapa1(vazio);
+    expect(etapa1Erro(vazio)).toBe(e1.nome);
+    const e2 = errosEtapa2(vazio);
+    expect(etapa2Erro(vazio)).toBe(e2.email);
+  });
+
+  it('campos certos não aparecem na lista', () => {
+    const erros = errosEtapa1({ ...vazio, genero: 'FEMININO', tipoEscola: 'PUBLICA' });
+    expect(erros.genero).toBeUndefined();
+    expect(erros.tipoEscola).toBeUndefined();
   });
 });

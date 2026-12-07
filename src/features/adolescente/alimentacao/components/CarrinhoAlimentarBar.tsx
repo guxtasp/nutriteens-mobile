@@ -21,11 +21,13 @@ export default function CarrinhoAlimentosBar({ quantidade, onPress }: Props) {
       style={[styles.barraCarrinho, { paddingBottom: 4 + insets.bottom }]}
       onPress={onPress}
       android_ripple={{ color: '#00000010' }}
+      accessibilityRole="button"
+      accessibilityLabel={`Meu prato, ${quantidade} ${quantidade === 1 ? 'alimento' : 'alimentos'}. Abrir para revisar e registrar`}
     >
       <View style={styles.handle} />
       <View style={styles.barraCarrinhoConteudo}>
         <View style={styles.badge}>
-          <AppText style={styles.badgeTexto}>Lista</AppText>
+          <AppText style={styles.badgeTexto}>Meu prato</AppText>
           <View style={styles.contador}>
             <AppText style={styles.contadorTexto}>{quantidade}</AppText>
           </View>
@@ -50,7 +52,7 @@ const styles = StyleSheet.create({
   barraCarrinhoConteudo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badgeTexto: { fontFamily: typography.bold, fontSize: 14, color: colors.primaryDark },
-  contador: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#8BC34A', alignItems: 'center', justifyContent: 'center' },
+  contador: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
   contadorTexto: { fontFamily: typography.bold, fontSize: 11, color: '#fff' },
   hoje: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   hojeTexto: { fontFamily: typography.bold, fontSize: 14, color: colors.primaryDark },

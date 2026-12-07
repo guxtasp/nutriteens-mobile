@@ -23,6 +23,8 @@ import { useAuth } from '../../../../shared/contexts/AuthContext';
 import CarrinhoAlimentosBar from '../components/CarrinhoAlimentarBar';
 import CarrinhoAlimentosSheet from '../components/CarrinhoAlimentarSheet';
 import ReceitaDetalheSheet from '../components/ReceitaDetalheSheet';
+import GuiaAlimentacaoSheet from '../components/GuiaAlimentacaoSheet';
+import { ehErroDeRede } from '../../../../shared/offline/erroRede';
 import { EnviarReceitaSheet } from '../../social/components/EnviarReceitaSheet';
 import { FiltroChips } from '../../../../shared/ui/FiltroChips';
 import { buscarGruposAlimentaresInfo } from '../services/gruposAlimentaresService';
@@ -74,7 +76,7 @@ export default function BuscaAlimentoScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { params } = useRoute<RouteProps>();
   const { userId } = useAuth();
-  const { carrinho, adicionarAoCarrinho, incrementarItem, decrementarItem, removerDoCarrinho, registrarCarrinho, enviando } = useAlimentacao();
+  const { carrinho, adicionarAoCarrinho, alternarNoCarrinho, removerDoCarrinho, registrarCarrinho, enviando } = useAlimentacao();
 
   const [aba, setAba] = useState<Aba>('alimento');
   const [termo, setTermo] = useState('');
@@ -89,6 +91,13 @@ export default function BuscaAlimentoScreen() {
   const [filtroReceita, setFiltroReceita] = useState<FiltroReceita>(FILTRO_RECEITA_VAZIO);
   const [titulosGrupos, setTitulosGrupos] = useState<Record<string, string>>({});
   const [receitaParaEnviar, setReceitaParaEnviar] = useState<{ id: string; titulo: string } | null>(null);
+  const [sheetGuia, setSheetGuia] = useState(false);
+  // falha na busca não pode virar "Nenhum alimento encontrado": a pessoa acharia que o alimento não existe
+  const [erroBusca, setErroBusca] = useState<'rede' | 'outro' | null>(null);
+  const [tentativa, setTentativa] = useState(0);
+
+  // o que já está no prato: a lista mostra ✓ no lugar do "+" (registro de presença, sem quantidade)
+  const noPrato = new Set(carrinho.map((item) => item.alimento.id));
 
   const ultimoIdProcessado = useRef<string | null>(null);
 
@@ -126,6 +135,7 @@ export default function BuscaAlimentoScreen() {
   useEffect(() => {
     if (!userId) return;
     setBuscando(true);
+    setErroBusca(null);
     
     const timeout = setTimeout(async () => {
       try {
@@ -142,13 +152,14 @@ export default function BuscaAlimentoScreen() {
         }
       } catch (erro) {
         console.error('Erro ao carregar dados:', erro);
+        setErroBusca(ehErroDeRede(erro) ? 'rede' : 'outro');
       } finally {
         setBuscando(false);
       }
     }, termo.trim() ? 350 : 0);
 
     return () => clearTimeout(timeout);
-  }, [termo, aba, userId]);
+  }, [termo, aba, userId, tentativa]);
 
   function irParaCadastro() {
     navigation.navigate('NovoAlimentoOrigem', { tipo: params.tipo, nomeRefeicao: params.nomeRefeicao });
@@ -207,20 +218,48 @@ export default function BuscaAlimentoScreen() {
   const mostrarSecaoMeusAlimentos = aba === 'alimento' && !termo.trim() && meusFiltrados.length > 0;
 
   // Renderizadores otimizados para FlatList evitando re-criação de funções
-  const renderItemAlimentoPrato = useCallback(({ item }: { item: Alimento }) => (
-    <Pressable style={styles.itemCard} onPress={() => adicionarAoCarrinho(item)}>
-      <View style={{ flex: 1 }}>
-        <AppText style={styles.itemNome} numberOfLines={2}>{item.nome}</AppText>
-        <AppText style={styles.itemClassificacao}>{rotuloClassificacao(item.classificacao_nova)}</AppText>
-      </View>
-      <View style={styles.botaoAdicionarPequeno}>
-        <Ionicons name="add" size={16} color="#fff" />
-      </View>
-    </Pressable>
-  ), [adicionarAoCarrinho]);
+  // Um card só para "Opções" e "Cadastrados por você". Quem já está no prato mostra ✓ (antes o
+  // toque só tocava um som e não dava para saber o que tinha entrado). Tocar de novo tira do prato.
+  function renderCardAlimento(item: Alimento, chave?: string) {
+    const estaNoPrato = noPrato.has(item.id);
+    return (
+      <Pressable
+        key={chave}
+        style={({ pressed }) => [styles.itemCard, estaNoPrato && styles.itemCardNoPrato, pressed && styles.itemPressionado]}
+        onPress={() => alternarNoCarrinho(item)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: estaNoPrato }}
+        accessibilityLabel={`${item.nome}, ${rotuloClassificacao(item.classificacao_nova).toLowerCase()}`}
+        accessibilityHint={estaNoPrato ? 'Está no prato. Toque para tirar.' : 'Toque para colocar no prato'}
+      >
+        <View style={{ flex: 1 }}>
+          <AppText style={styles.itemNome} numberOfLines={2}>{item.nome}</AppText>
+          <AppText style={styles.itemClassificacao}>{rotuloClassificacao(item.classificacao_nova)}</AppText>
+        </View>
+        {estaNoPrato ? (
+          <View style={styles.seloNoPrato}>
+            <Ionicons name="checkmark" size={16} color={colors.white} />
+          </View>
+        ) : (
+          <View style={styles.botaoAdicionarPequeno}>
+            <Ionicons name="add" size={16} color={colors.white} />
+          </View>
+        )}
+      </Pressable>
+    );
+  }
+
+  // sem useCallback de propósito: o card depende do carrinho, e a FlatList precisa redesenhar quando ele muda
+  const renderItemAlimentoPrato = ({ item }: { item: Alimento }) => renderCardAlimento(item);
 
   const renderItemReceita = useCallback(({ item }: { item: ReceitaComAlimento }) => (
-    <Pressable style={styles.itemCard} onPress={() => setReceitaAberta(item)}>
+    <Pressable
+      style={styles.itemCard}
+      onPress={() => setReceitaAberta(item)}
+      accessibilityRole="button"
+      accessibilityLabel={`Receita ${item.titulo}`}
+      accessibilityHint="Abre a receita"
+    >
       <View style={{ flex: 1 }}>
         <AppText style={styles.itemNome} numberOfLines={2}>{item.titulo}</AppText>
         <AppText style={styles.itemClassificacao}>
@@ -228,7 +267,7 @@ export default function BuscaAlimentoScreen() {
           {item.porcoes} porção(ões)
         </AppText>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#8BC34A" />
+      <Ionicons name="chevron-forward" size={18} color={colors.primary} />
     </Pressable>
   ), []);
 
@@ -243,51 +282,86 @@ export default function BuscaAlimentoScreen() {
       <View style={styles.corpo}>
         <View style={styles.buscaLinha}>
           <View style={styles.buscaCaixa}>
-            <Ionicons name="search" size={18} color="#7A8B94" />
+            <Ionicons name="search" size={18} color={colors.textoSuave} />
             <TextInput
               style={styles.buscaInput}
               placeholder={aba === 'receita' ? 'Pesquisar receita...' : 'Pesquisar alimento...'}
-              placeholderTextColor="#7A8B94"
+              placeholderTextColor={colors.textoSuave}
               value={termo}
               onChangeText={setTermo}
+              accessibilityLabel={aba === 'receita' ? 'Pesquisar receita' : 'Pesquisar alimento'}
+              returnKeyType="search"
             />
+            {termo.length > 0 && (
+              <Pressable onPress={() => setTermo('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Limpar pesquisa">
+                <Ionicons name="close-circle" size={18} color={colors.textoSuave} />
+              </Pressable>
+            )}
           </View>
-          <Pressable style={styles.botaoInfo} accessibilityLabel="Informações">
+          {/* antes este botão não fazia nada ao tocar */}
+          <Pressable
+            style={styles.botaoInfo}
+            onPress={() => setSheetGuia(true)}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel="Como registrar uma refeição"
+          >
             <Ionicons name="information" size={18} color="#fff" />
           </Pressable>
           <Pressable
             style={[styles.botaoInfo, filtrosAbertos && styles.botaoFiltroAberto]}
             onPress={() => setFiltrosAbertos((v) => !v)}
+            hitSlop={4}
+            accessibilityRole="button"
             accessibilityLabel={filtrosAbertos ? 'Esconder filtros' : 'Mostrar filtros'}
+            accessibilityState={{ expanded: filtrosAbertos }}
           >
             <Ionicons name="options" size={18} color="#fff" />
             {filtroAtivo && <View style={styles.pontoFiltro} />}
           </Pressable>
           {aba !== 'receita' && (
-            <Pressable style={styles.botaoAdicionar} onPress={irParaCadastro} accessibilityLabel="Cadastrar novo alimento">
+            <Pressable style={styles.botaoAdicionar} onPress={irParaCadastro} hitSlop={4} accessibilityRole="button" accessibilityLabel="Cadastrar novo alimento">
               <Ionicons name="add" size={20} color="#fff" />
             </Pressable>
           )}
         </View>
 
-        <View style={styles.abasLinha}>
-          <Pressable style={styles.aba} onPress={() => setAba('alimento')}>
+        <View style={styles.abasLinha} accessibilityRole="tablist">
+          <Pressable
+            style={styles.aba}
+            onPress={() => setAba('alimento')}
+            accessibilityRole="tab"
+            accessibilityLabel="Alimento"
+            accessibilityState={{ selected: aba === 'alimento' }}
+          >
             <View style={[styles.abaIcone, { backgroundColor: aba === 'alimento' ? colors.primaryDark : colors.primary }]}>
-              <MaterialCommunityIcons name="fruit-grapes" size={60} color="#fff" />
+              <MaterialCommunityIcons name="fruit-grapes" size={44} color="#fff" />
             </View>
             <AppText style={aba === 'alimento' ? styles.abaTextoAtivo : styles.abaTexto}>Alimento</AppText>
           </Pressable>
 
-          <Pressable style={styles.aba} onPress={() => setAba('prato')}>
+          <Pressable
+            style={styles.aba}
+            onPress={() => setAba('prato')}
+            accessibilityRole="tab"
+            accessibilityLabel="Prato"
+            accessibilityState={{ selected: aba === 'prato' }}
+          >
             <View style={[styles.abaIcone, { backgroundColor: aba === 'prato' ? colors.primaryDark : colors.primary }]}>
-              <MaterialCommunityIcons name="pot-steam" size={60} color="#fff" />
+              <MaterialCommunityIcons name="pot-steam" size={44} color="#fff" />
             </View>
             <AppText style={aba === 'prato' ? styles.abaTextoAtivo : styles.abaTexto}>Prato</AppText>
           </Pressable>
 
-          <Pressable style={styles.aba} onPress={() => setAba('receita')}>
+          <Pressable
+            style={styles.aba}
+            onPress={() => setAba('receita')}
+            accessibilityRole="tab"
+            accessibilityLabel="Receitas"
+            accessibilityState={{ selected: aba === 'receita' }}
+          >
             <View style={[styles.abaIcone, { backgroundColor: aba === 'receita' ? colors.primaryDark : colors.primary }]}>
-              <MaterialCommunityIcons name="mortar-pestle" size={60} color="#fff" />
+              <MaterialCommunityIcons name="mortar-pestle" size={44} color="#fff" />
             </View>
             <AppText style={aba === 'receita' ? styles.abaTextoAtivo : styles.abaTexto}>Receitas</AppText>
           </Pressable>
@@ -329,18 +403,34 @@ export default function BuscaAlimentoScreen() {
               </>
             )}
             {filtroAtivo && (
-              <Pressable onPress={limparFiltros} style={styles.limparFiltros}>
+              <Pressable onPress={limparFiltros} style={styles.limparFiltros} accessibilityRole="button">
                 <AppText style={styles.limparFiltrosTexto}>Limpar filtros</AppText>
               </Pressable>
             )}
           </View>
         )}
 
-        {buscando && <ActivityIndicator color="#8BC34A" style={{ marginTop: 20 }} />}
+        {buscando && <ActivityIndicator color={colors.primary} style={{ marginTop: 20 }} accessibilityLabel="Buscando" />}
 
-        {!buscando && aba !== 'receita' && (
+        {!buscando && erroBusca && (
+          <View style={styles.erroBusca} accessibilityLiveRegion="polite">
+            <Ionicons name={erroBusca === 'rede' ? 'cloud-offline-outline' : 'alert-circle-outline'} size={28} color={colors.textoSuave} />
+            <AppText style={styles.erroBuscaTexto}>
+              {erroBusca === 'rede'
+                ? 'Sem internet agora, então não deu pra buscar. Tenta de novo quando a conexão voltar.'
+                : 'Não deu pra carregar a lista agora.'}
+            </AppText>
+            <Pressable onPress={() => setTentativa((t) => t + 1)} style={styles.botaoTentar} accessibilityRole="button">
+              <AppText style={styles.botaoTentarTexto}>Tentar de novo</AppText>
+            </Pressable>
+          </View>
+        )}
+
+        {!buscando && !erroBusca && aba !== 'receita' && (
           <FlatList
             data={resultadosFiltrados}
+            // o selo "no prato" depende do carrinho: sem extraData a lista não redesenha os cards
+            extraData={carrinho}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
@@ -349,21 +439,7 @@ export default function BuscaAlimentoScreen() {
               mostrarSecaoMeusAlimentos ? (
                 <View style={{ marginBottom: 12 }}>
                   <AppText style={styles.secaoLabel}>Cadastrados por você</AppText>
-                  {meusFiltrados.map((item) => (
-                    <Pressable key={`meu-${item.id}`} style={styles.itemCard} onPress={() => adicionarAoCarrinho(item)}>
-                      <View style={{ flex: 1 }}>
-                        <AppText style={styles.itemNome} numberOfLines={2}>
-                          {item.nome}
-                        </AppText>
-                        <AppText style={styles.itemClassificacao}>
-                          {rotuloClassificacao(item.classificacao_nova)}
-                        </AppText>
-                      </View>
-                      <View style={styles.botaoAdicionarPequeno}>
-                        <Ionicons name="add" size={16} color="#fff" />
-                      </View>
-                    </Pressable>
-                  ))}
+                  {meusFiltrados.map((item) => renderCardAlimento(item, `meu-${item.id}`))}
                   <AppText style={[styles.secaoLabel, { marginTop: 16 }]}>Opções</AppText>
                 </View>
               ) : null
@@ -383,7 +459,7 @@ export default function BuscaAlimentoScreen() {
           />
         )}
 
-        {!buscando && aba === 'receita' && (
+        {!buscando && !erroBusca && aba === 'receita' && (
           <FlatList
             data={receitasFiltradas}
             keyExtractor={(item) => item.id}
@@ -408,8 +484,6 @@ export default function BuscaAlimentoScreen() {
         visivel={sheetCarrinho}
         itens={carrinho}
         onFechar={() => setSheetCarrinho(false)}
-        onIncrementar={incrementarItem}
-        onDecrementar={decrementarItem}
         onRemover={removerDoCarrinho}
         onRegistrar={handleRegistrar}
         registrando={enviando}
@@ -427,6 +501,7 @@ export default function BuscaAlimentoScreen() {
         }}
       />
       <EnviarReceitaSheet receita={receitaParaEnviar} onFechar={() => setReceitaParaEnviar(null)} />
+      <GuiaAlimentacaoSheet visivel={sheetGuia} onFechar={() => setSheetGuia(false)} />
     </SafeAreaView>
   );
 }
@@ -435,29 +510,37 @@ const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.white ?? '#fff' },
   corpo: { flex: 1, paddingHorizontal: 24, paddingTop: 8 },
   buscaLinha: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 20 },
-  buscaCaixa: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: '#D9E2E8', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10 },
+  buscaCaixa: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.bordaSuave, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10 },
   buscaInput: { flex: 1, fontFamily: typography.regular, fontSize: 14, color: colors.primaryDark },
-  botaoInfo: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#8BC34A', alignItems: 'center', justifyContent: 'center' },
-  botaoAdicionar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#8BC34A', alignItems: 'center', justifyContent: 'center' },
+  botaoInfo: { width: 40, height: 40, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  botaoAdicionar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   botaoFiltroAberto: { backgroundColor: colors.primaryDark },
   pontoFiltro: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF9800', borderWidth: 1, borderColor: '#fff' },
   painelFiltros: { gap: 2, marginBottom: 12 },
-  limparFiltros: { alignSelf: 'flex-start', paddingVertical: 4 },
+  limparFiltros: { alignSelf: 'flex-start', paddingVertical: 10 },
   limparFiltrosTexto: { fontFamily: typography.bold, fontSize: 12, color: colors.primaryDark, textDecorationLine: 'underline' },
   abasLinha: { flexDirection: 'row', gap: 50, marginBottom: 20, justifyContent: 'center' },
   aba: { alignItems: 'center', gap: 6, paddingVertical: 4 },
   abaTextoAtivo: { fontFamily: typography.bold, fontSize: 12, color: colors.primaryDark },
-  secaoLabel: { fontFamily: typography.bold, fontSize: 12, color: '#7A8B94', marginBottom: 8, textTransform: 'uppercase' },
-  vazioTexto: { fontFamily: typography.regular, fontSize: 13, color: '#7A8B94', textAlign: 'center', marginTop: 20, paddingHorizontal: 12 },
+  secaoLabel: { fontFamily: typography.bold, fontSize: 12, color: colors.textoSuave, marginBottom: 8, textTransform: 'uppercase' },
+  vazioTexto: { fontFamily: typography.regular, fontSize: 13, color: colors.textoSuave, textAlign: 'center', marginTop: 20, paddingHorizontal: 12 },
   itemCard: {
     marginBottom: 4,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1.5, borderColor: '#D9E2E8', borderRadius: 16,
+    borderWidth: 1.5, borderColor: colors.bordaSuave, borderRadius: 16,
     paddingVertical: 12, paddingHorizontal: 16,
   },
+  itemCardNoPrato: { borderColor: colors.primary, backgroundColor: colors.superficieSuave },
+  itemPressionado: { opacity: 0.7 },
+  seloNoPrato: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
+  erroBusca: { alignItems: 'center', gap: 10, marginTop: 24, paddingHorizontal: 12 },
+  erroBuscaTexto: { fontFamily: typography.regular, fontSize: 14, lineHeight: 20, color: colors.textoCorrido, textAlign: 'center' },
+  botaoTentar: { minHeight: 44, paddingHorizontal: 20, borderRadius: 22, borderWidth: 1.5, borderColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' },
+  botaoTentarTexto: { fontFamily: typography.bold, fontSize: 14, color: colors.primaryDark },
   itemNome: { fontFamily: typography.bold, fontSize: 15, color: colors.primaryDark, flex: 1 },
-  itemClassificacao: { fontFamily: typography.regular, fontSize: 11, color: '#7A8B94', marginTop: 2 },
-  botaoAdicionarPequeno: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#8BC34A', alignItems: 'center', justifyContent: 'center' },
-  abaIcone: { width: 72, height: 72, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  abaTexto: { fontFamily: typography.medium, fontSize: 12, color: '#7A8B94' },
+  itemClassificacao: { fontFamily: typography.regular, fontSize: 11, color: colors.textoSuave, marginTop: 2 },
+  botaoAdicionarPequeno: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  // ícones das abas menores (eram 72 pt): sobra mais tela para a lista de resultados
+  abaIcone: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  abaTexto: { fontFamily: typography.medium, fontSize: 12, color: colors.textoSuave },
 });

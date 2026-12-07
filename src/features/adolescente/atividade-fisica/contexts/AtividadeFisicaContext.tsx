@@ -11,6 +11,8 @@ interface AtividadeFisicaContextValue {
   carrinho: ItemCarrinho[];
   adicionarAoCarrinho: (nome: string, duracaoMinutos: number) => void;
   removerDoCarrinho: (idLocal: string) => void;
+  /** a pessoa escolhe quanto tempo fez (por faixa) em vez de ficar com a duração padrão do catálogo */
+  mudarDuracao: (idLocal: string, duracaoMinutos: number) => void;
   limparCarrinho: () => void;
   buscasRecentes: string[];
   registrarBuscaRecente: (termo: string) => void;
@@ -43,6 +45,10 @@ export function AtividadeFisicaProvider({ children }: { children: ReactNode }) {
 
   const removerDoCarrinho = useCallback((idLocal: string) => {
     setCarrinho((atual) => atual.filter((item) => item.idLocal !== idLocal));
+  }, []);
+
+  const mudarDuracao = useCallback((idLocal: string, duracaoMinutos: number) => {
+    setCarrinho((atual) => atual.map((item) => (item.idLocal === idLocal ? { ...item, duracaoMinutos } : item)));
   }, []);
 
   const limparCarrinho = useCallback(() => setCarrinho([]), []);
@@ -85,6 +91,7 @@ export function AtividadeFisicaProvider({ children }: { children: ReactNode }) {
         carrinho,
         adicionarAoCarrinho,
         removerDoCarrinho,
+        mudarDuracao,
         limparCarrinho,
         buscasRecentes,
         registrarBuscaRecente,

@@ -24,12 +24,11 @@ import { obterConteudoCelebracao } from '../utils/celebracaoSequencia';
 import { feedbackCelebracao } from '../../../../shared/audio/feedback';
 import { Dimensions } from 'react-native';
 import { useReduzirMovimento } from '../../../../shared/hooks/useReduzirMovimento';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { respiroInferior, respiroSuperior } from '../../../../shared/utils/areaSegura';
 
 const CORES_STATUS_MANTIDO = new Set(['mantido', 'hoje_mantido']);
 const ROSA_SEQUENCIA = '#E9578F';
 const { width, height } = Dimensions.get('window');
+const TAMANHO_MASCOTE = Math.round(Math.max(150, Math.min(230, height * 0.28)));
 
 type Props = {
   visivel: boolean;
@@ -64,9 +63,6 @@ function FundoRaiosDeSol() {
 }
 
 export default function CelebracaoSequenciaModal({ visivel, sequenciaAtual, dias, onFechar }: Props) {
-  // tela cheia por baixo das barras (edge-to-edge): topo e base somam as barras do sistema;
-  // o tamanho do Bróxis e o palco dele continuam iguais
-  const insets = useSafeAreaInsets();
   const conteudo = useMemo(() => obterConteudoCelebracao(sequenciaAtual), [sequenciaAtual]);
   const rotuloDia = sequenciaAtual === 1 ? 'dia de sequência' : 'dias de sequência';
 
@@ -216,8 +212,8 @@ export default function CelebracaoSequenciaModal({ visivel, sequenciaAtual, dias
   const heroGlowOpacity = heroOpacity.interpolate({ inputRange: [0, 1], outputRange: [0, 0.45] });
 
   return (
-    <Modal visible={visivel} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onFechar}>
-      <View style={[styles.container, { paddingTop: respiroSuperior(insets.top, 72), paddingBottom: respiroInferior(insets.bottom, 40) }]}>
+    <Modal visible={visivel} transparent animationType="fade" statusBarTranslucent onRequestClose={onFechar}>
+      <View style={styles.container}>
         <FundoRaiosDeSol />
 
         {/* --- fase 1: foguinho hero, sozinho e centralizado --- */}
@@ -319,6 +315,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 32,
+    paddingTop: 72,
+    paddingBottom: 40,
     justifyContent: 'space-between',
   },
   heroContainer: {
@@ -383,16 +381,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 2,
   },
+  // Bróxis de corpo inteiro (Torcida): maior em tela alta, encolhe em celular baixo
   mascoteArea: {
-    width: 170,
-    height: 170,
+    width: TAMANHO_MASCOTE,
+    height: TAMANHO_MASCOTE,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
   },
   mascoteImagem: {
-    width: 170,
-    height: 170,
+    width: TAMANHO_MASCOTE,
+    height: TAMANHO_MASCOTE,
   },
   sparkleTopLeft: {
     position: 'absolute',

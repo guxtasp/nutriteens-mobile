@@ -4,25 +4,29 @@ import { Feather } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { AppText } from './AppText';
+import { ErroCampo } from './ErroCampo';
 
 interface PasswordInputProps extends TextInputProps {
   label: string;
   hasError?: boolean;
   /** dica curta abaixo do campo (ex.: "Use pelo menos 8 caracteres.") */
   hint?: string;
+  /** mensagem mostrada logo abaixo do campo (também marca a borda de erro) */
+  erro?: string | null;
 }
 
 const ERROR_COLOR = colors.error ?? '#C0392B';
 
-export function PasswordInput({ label, style, hasError, hint, ...inputProps }: PasswordInputProps) {
+export function PasswordInput({ label, style, hasError, hint, erro, ...inputProps }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const comErro = hasError || !!erro;
 
   return (
     <View style={styles.wrapper}>
       <AppText style={styles.label}>{label}</AppText>
       <View style={styles.inputWrapper}>
         <TextInput
-          style={[styles.input, hasError && styles.inputError, style]}
+          style={[styles.input, comErro && styles.inputError, style]}
           secureTextEntry={!showPassword}
           accessibilityLabel={label}
           {...inputProps}
@@ -37,11 +41,12 @@ export function PasswordInput({ label, style, hasError, hint, ...inputProps }: P
           <Feather
             name={showPassword ? 'eye-off' : 'eye'}
             size={20}
-            color={hasError ? ERROR_COLOR : colors.primaryDark}
+            color={comErro ? ERROR_COLOR : colors.primaryDark}
           />
         </Pressable>
       </View>
-      {!!hint && <AppText style={styles.hint}>{hint}</AppText>}
+      {/* o erro toma o lugar da dica: as duas juntas dizem a mesma coisa */}
+      {erro ? <ErroCampo mensagem={erro} /> : !!hint && <AppText style={styles.hint}>{hint}</AppText>}
     </View>
   );
 }
@@ -74,7 +79,7 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: '#6B7280',
+    color: colors.textoSuave,
     marginTop: 6,
   },
   eyeIcon: {

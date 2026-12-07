@@ -4,6 +4,7 @@
 // sem carregar imagens.
 import type { ImageSourcePropType } from 'react-native';
 import type { ExpressaoBroxis } from './tourPassos';
+import type { PoseBroxis } from '../../../shared/ui/BroxisPose';
 
 export const AVATARES_TOUR: Record<ExpressaoBroxis, ImageSourcePropType> = {
   acolhedor: require('../../../../assets/img/feedback/acolhedor.png'),
@@ -27,3 +28,15 @@ export const AVATARES_TOUR: Record<ExpressaoBroxis, ImageSourcePropType> = {
 export function modoImagem(expressao: ExpressaoBroxis): 'cover' | 'contain' {
   return expressao === 'acolhedor' ? 'cover' : 'contain';
 }
+
+/**
+ * Nas telas CHEIAS do tour (abertura "Bora conhecer?" e encerramento) o Bróxis aparece de
+ * corpo inteiro, como nos outros momentos grandes do app. Os cartões pequenos que apontam
+ * para os botões continuam com as reações redondas (cabem melhor no espaço).
+ */
+export const POSE_TELA_CHEIA: Partial<Record<ExpressaoBroxis, PoseBroxis>> = {
+  apresentando: 'apresentando',
+  comemorando: 'comemorando',
+  supercontente: 'comemorando',
+  aceno: 'tchau',
+};

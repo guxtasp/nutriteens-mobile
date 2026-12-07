@@ -74,7 +74,7 @@ export default function ConsumoAguaScreen() {
       setSucessoVisivel(true);
     } catch (erro) {
       console.error('Erro ao registrar água:', erro);
-      Alert.alert('Ops', 'Não foi possível registrar agora. Tente de novo.');
+      Alert.alert('Não deu pra registrar', 'Algo deu errado ao salvar a água. Tenta de novo em instantes.');
     }
   }, [registrar, quantidadeSelecionada, metaMl, mlHoje]);
 
@@ -97,7 +97,13 @@ export default function ConsumoAguaScreen() {
           <GarrafaAnimada progresso={progresso} />
 
           <View style={styles.infoDireita}>
-            <Pressable style={styles.botaoInfo} onPress={() => setSheetGuia(true)}>
+            <Pressable
+              style={styles.botaoInfo}
+              onPress={() => setSheetGuia(true)}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Como funciona a meta de água"
+            >
               <Ionicons name="information" size={18} color="#fff" />
             </Pressable>
             <AppText style={styles.rotuloHoje}>Hoje</AppText>
@@ -132,13 +138,20 @@ export default function ConsumoAguaScreen() {
 
         <AppText style={styles.pergunta}>Quantos ml você consumiu?</AppText>
 
-        <AguaSlider valor={quantidadeSelecionada} onChange={setQuantidadeSelecionada} step={100} min={0} max={1000} />
+        {/* começa em 100: com 0 dava para "registrar" um copo vazio */}
+        <AguaSlider valor={quantidadeSelecionada} onChange={setQuantidadeSelecionada} step={100} min={100} max={1000} />
+        {/* o botão diz quanto vai registrar: a pessoa confere antes de tocar (antes: "REGISTRE AQUI") */}
         <Pressable
           style={[styles.botaoRegistrar, registrando && { opacity: 0.6 }]}
           onPress={handleRegistrar}
           disabled={registrando}
+          accessibilityRole="button"
+          accessibilityLabel={`Registrar ${quantidadeSelecionada} mililitros de água`}
+          accessibilityState={{ disabled: registrando, busy: registrando }}
         >
-          <AppText style={styles.botaoRegistrarTexto}>REGISTRE AQUI</AppText>
+          <AppText style={styles.botaoRegistrarTexto}>
+            {registrando ? 'REGISTRANDO...' : `REGISTRAR ${quantidadeSelecionada} ML`}
+          </AppText>
         </Pressable>
       </ScrollView>
 
@@ -164,7 +177,7 @@ const styles = StyleSheet.create({
   cabecalho: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, gap: 12 },
   tituloBloco: { flex: 1, alignItems: 'center' },
   titulo: { fontFamily: typography.bold, fontSize: 18, color: colors.primaryDark, textAlign: 'center' },
-  subtitulo: { fontFamily: typography.regular, fontSize: 12, color: '#7A8B94', textAlign: 'center', marginTop: 2 },
+  subtitulo: { fontFamily: typography.regular, fontSize: 12, color: colors.textoSuave, textAlign: 'center', marginTop: 2 },
   botaoInfo: { width: 25, height: 25, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   corpo: { flex: 1 },
   corpoConteudo: { paddingHorizontal: 24, paddingTop: 12 },

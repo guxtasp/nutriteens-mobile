@@ -16,7 +16,8 @@ import { typography } from '../../../shared/theme/typography';
 import type { PassoTour } from './tourPassos';
 import { feedbackCelebracao, feedbackLeve } from '../../../shared/audio/feedback';
 import { tocarSom } from '../../../shared/audio/sons';
-import { AVATARES_TOUR, modoImagem } from './tourAvatares';
+import { AVATARES_TOUR, modoImagem, POSE_TELA_CHEIA } from './tourAvatares';
+import { ARTE_POSE } from '../../../shared/ui/BroxisPose';
 
 type Props = {
   passo: PassoTour;
@@ -163,6 +164,7 @@ export default function TourTelaCheia({ passo, variante, animar, ocupado, onPrim
 
   const rotate = giro.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] });
   const modo = modoImagem(passo.avatar);
+  const pose = POSE_TELA_CHEIA[passo.avatar];
   const itens = passo.roteiro ?? [];
 
   return (
@@ -184,25 +186,30 @@ export default function TourTelaCheia({ passo, variante, animar, ocupado, onPrim
             accessibilityLabel="Bróxis"
             style={{ opacity: broxisOpacity, transform: [{ scale: broxisScale }, { rotate }] }}
           >
-            <View
-              style={{
-                width: diametro,
-                height: diametro,
-                borderRadius: diametro / 2,
-                borderWidth: 5,
-                borderColor: colors.white,
-                backgroundColor: '#EAF6D9',
-                overflow: 'hidden',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Image
-                source={AVATARES_TOUR[passo.avatar]}
-                style={modo === 'cover' ? { width: diametro, height: diametro } : { width: diametro * 0.86, height: diametro * 0.86 }}
-                resizeMode={modo}
-              />
-            </View>
+            {pose ? (
+              // telas cheias (abertura e fim): Bróxis de corpo inteiro, sem moldura redonda
+              <Image source={ARTE_POSE[pose]} style={{ width: diametro * 1.12, height: diametro * 1.12 }} resizeMode="contain" />
+            ) : (
+              <View
+                style={{
+                  width: diametro,
+                  height: diametro,
+                  borderRadius: diametro / 2,
+                  borderWidth: 5,
+                  borderColor: colors.white,
+                  backgroundColor: '#EAF6D9',
+                  overflow: 'hidden',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Image
+                  source={AVATARES_TOUR[passo.avatar]}
+                  style={modo === 'cover' ? { width: diametro, height: diametro } : { width: diametro * 0.86, height: diametro * 0.86 }}
+                  resizeMode={modo}
+                />
+              </View>
+            )}
           </Animated.View>
 
           {!!passo.balao && (

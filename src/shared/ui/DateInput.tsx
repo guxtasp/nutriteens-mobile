@@ -5,12 +5,15 @@ import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { AppText } from './AppText';
 import { SeletorDataNativo } from './SeletorDataNativo';
+import { ErroCampo } from './ErroCampo';
 
 interface DateInputProps {
   label: string;
   value: string; // já formatado como DD/MM/AAAA
   onChangeText: (formatted: string) => void;
   onBlur?: () => void;
+  /** mensagem mostrada logo abaixo do campo (também marca a borda de erro) */
+  erro?: string | null;
 }
 
 // aplica a máscara DD/MM/AAAA enquanto o usuário digita
@@ -25,7 +28,7 @@ function applyDateMask(raw: string): string {
   return `${day}/${month}/${year}`;
 }
 
-export function DateInput({ label, value, onChangeText, onBlur }: DateInputProps) {
+export function DateInput({ label, value, onChangeText, onBlur, erro }: DateInputProps) {
   const [calendarioAberto, setCalendarioAberto] = useState(false);
 
   return (
@@ -33,7 +36,7 @@ export function DateInput({ label, value, onChangeText, onBlur }: DateInputProps
       <AppText style={styles.label}>{label}</AppText>
       <View style={styles.inputWrapper}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, !!erro && styles.inputError]}
           placeholder="DD/MM/AAAA"
           placeholderTextColor={colors.placeholder ?? '#9AA5A0'}
           keyboardType="number-pad"
@@ -56,6 +59,7 @@ export function DateInput({ label, value, onChangeText, onBlur }: DateInputProps
           <Feather name="calendar" size={20} color={colors.primaryDark} />
         </Pressable>
       </View>
+      <ErroCampo mensagem={erro} />
 
       <SeletorDataNativo
         visivel={calendarioAberto}
@@ -91,6 +95,9 @@ const styles = StyleSheet.create({
     paddingRight: 40,
     fontFamily: typography.regular,
     color: colors.primaryDark,
+  },
+  inputError: {
+    borderColor: colors.error,
   },
   iconeBotao: {
     position: 'absolute',

@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   instrucao: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: colors.placeholder,
+    color: colors.textoSuave,
     textAlign: 'center',
     marginBottom: 14,
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   itemAtivo: { borderColor: colors.primaryDark, backgroundColor: 'rgba(27, 67, 50, 0.06)' },
   itemLigado: { borderColor: colors.primary },
   itemCerto: { borderColor: colors.primary, backgroundColor: 'rgba(139, 207, 74, 0.16)' },
-  itemErrado: { borderColor: colors.exercicioErro, backgroundColor: 'rgba(255, 69, 64, 0.10)', borderBottomColor: colors.exercicioErro },
+  itemErrado: { borderColor: colors.exercicioQuase, backgroundColor: colors.exercicioQuaseTransl, borderBottomColor: colors.exercicioQuase },
   itemTexto: {
     fontFamily: typography.semiBold,
     fontSize: 13,

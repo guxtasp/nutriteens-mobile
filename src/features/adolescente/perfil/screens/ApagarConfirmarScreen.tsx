@@ -21,7 +21,7 @@ import { useReduzirMovimento } from '../../../../shared/hooks/useReduzirMoviment
 import { useAuth } from '../../../../shared/contexts/AuthContext';
 import * as Haptics from '../../../../shared/audio/haptics';
 import { excluirMinhaConta, limparDadosLocaisDaConta } from '../services/excluirContaService';
-import { classificarErroExclusao } from '../utils/exclusaoConta';
+import { classificarErroExclusao, descreverFalhaExclusao, type DetalheFalhaExclusao } from '../utils/exclusaoConta';
 import {
   APOIO_CONFIRMAR,
   ERRO_GENERICO,
@@ -85,7 +85,9 @@ export default function ApagarConfirmarScreen({ navigation }: Props) {
       navigation.reset({ index: 0, routes: [{ name: 'ApagarPronto', params: { codigo } }] });
     } catch (e) {
       // nunca a mensagem crua; e nada de id/e-mail no log
-      console.warn('Exclusão de conta falhou:', classificarErroExclusao(e));
+      // só o log do app recebe o detalhe (etapa + código, sem dado pessoal); a tela mostra o texto amigável
+      const detalhe = (e as { detalhe?: DetalheFalhaExclusao } | null)?.detalhe;
+      console.warn('Exclusão de conta falhou:', classificarErroExclusao(e), detalhe ? `(${descreverFalhaExclusao(detalhe)})` : '');
       setErro(classificarErroExclusao(e) === 'rede' ? ERRO_SEM_INTERNET : ERRO_GENERICO);
       progresso.value = reduzirMovimento ? 0 : withTiming(0, { duration: DURACAO_VOLTAR_MS });
       apagandoRef.current = false;

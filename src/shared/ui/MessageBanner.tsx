@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Pressable, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, Pressable, StyleSheet, StyleProp, ViewStyle, AccessibilityInfo } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AnimatePresence, MotiView } from 'moti';
 import { AppText } from './AppText';
@@ -11,9 +11,14 @@ interface MessageBannerProps {
   message: string | null;
   type?: MessageType;
   onClose: () => void;
+  /** tempo até sumir sozinho; sem valor, erro fica 10 s e aviso/sucesso 4 s */
   autoHideMs?: number;
   style?: StyleProp<ViewStyle>;
 }
+
+// Erro fica mais tempo na tela: 4 s não dava para ler e entender o que fazer (avaliação
+// heurística, H9). Sucesso e informação continuam rápidos.
+const TEMPO_PADRAO_MS: Record<MessageType, number> = { error: 10000, info: 4000, success: 4000 };
 
 // cores translúcidas (alpha ~0.9) pra dar o efeito de vidro fosco
 const PALETTE: Record<MessageType, { background: string; text: string }> = {
@@ -22,18 +27,21 @@ const PALETTE: Record<MessageType, { background: string; text: string }> = {
   success: { background: 'rgba(233, 247, 239, 0.85)', text: '#1E8449' },
 };
 
-export function MessageBanner({ message, type = 'error', onClose, autoHideMs = 4000, style }: MessageBannerProps) {
+export function MessageBanner({ message, type = 'error', onClose, autoHideMs, style }: MessageBannerProps) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tempo = autoHideMs ?? TEMPO_PADRAO_MS[type];
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (message) {
-      timerRef.current = setTimeout(onClose, autoHideMs);
+      timerRef.current = setTimeout(onClose, tempo);
+      // o aviso aparece longe do foco do leitor de tela: sem anúncio, quem usa TalkBack/VoiceOver não fica sabendo
+      AccessibilityInfo.announceForAccessibility(message);
     }
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [message, autoHideMs, onClose]);
+  }, [message, tempo, onClose]);
 
   const cores = PALETTE[type];
 
@@ -51,7 +59,12 @@ export function MessageBanner({ message, type = 'error', onClose, autoHideMs = 4
             style={[styles.container, { backgroundColor: cores.background }]}
           >
             <AppText style={[styles.text, { color: cores.text }]}>{message}</AppText>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={14}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar aviso"
+            >
               <Feather name="x" size={16} color={cores.text} />
             </Pressable>
           </MotiView>

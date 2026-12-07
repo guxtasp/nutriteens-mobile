@@ -46,3 +46,15 @@ describe('textos da exclusão', () => {
     expect(tudo).not.toMatch(/errad|culpa|pena|tem certeza/);
   });
 });
+
+describe('descreverFalhaExclusao', () => {
+  const { descreverFalhaExclusao } = require('../exclusaoConta');
+  it('junta status, etapa, código e mensagem', () => {
+    expect(descreverFalhaExclusao({ status: 500, etapa: 'dados', codigo: '42883', mensagem: 'function x does not exist' }))
+      .toBe('status 500 · etapa dados · 42883 · function x does not exist');
+  });
+  it('404 sem corpo e vazio', () => {
+    expect(descreverFalhaExclusao({ status: 404 })).toBe('status 404');
+    expect(descreverFalhaExclusao({})).toBe('sem detalhe');
+  });
+});

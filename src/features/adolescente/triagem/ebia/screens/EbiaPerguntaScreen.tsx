@@ -13,6 +13,8 @@ import { MessageBanner } from '../../../../../shared/ui/MessageBanner';
 import { SeloPeriodo } from '../../../../../shared/ui/SeloPeriodo';
 import { OpcaoSimNao } from '../components/OpcaoSimNao';
 import { useEbiaPergunta } from '../hooks/useEbiaPergunta';
+import { PERGUNTAS_EBIA } from '../data/ebiaData';
+import { ProgressBar } from '../../../../../shared/ui/ProgressBar';
 import { colors } from '../../../../../shared/theme/colors';
 import { typography } from '../../../../../shared/theme/typography';
 import { layout } from '../../../../../shared/theme/layout';
@@ -27,10 +29,28 @@ export default function EbiaPerguntaScreen({ navigation, route }: any) {
     respostasAnteriores: route.params?.respostas ?? [],
   });
 
+  // quanto falta: sem isso a pessoa não sabe se são 2 ou 20 perguntas (avaliação heurística, H1)
+  const indiceAtual = route.params?.indice ?? 0;
+  const total = PERGUNTAS_EBIA.length;
+
   return (
     <View style={[styles.root, { paddingTop: insets.top + 20 }]}>
       <MessageBanner message={message} type={type} onClose={clearMessage} style={[styles.topBanner, { top: insets.top + 12 }]} />
-      <BackButton onPress={() => navigation.goBack()} style={styles.backButton} />
+      <View style={styles.topo}>
+        <BackButton onPress={() => navigation.goBack()} style={styles.backButton} />
+        <View
+          style={styles.progresso}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Pergunta ${indiceAtual + 1} de ${total}`}
+          accessibilityValue={{ min: 0, max: total, now: indiceAtual + 1 }}
+        >
+          <AppText style={styles.progressoTexto}>
+            Pergunta {indiceAtual + 1} de {total}
+          </AppText>
+          <ProgressBar progress={(indiceAtual + 1) / total} />
+        </View>
+      </View>
 
       <View style={styles.header}>
         <BroxisMascot pose="pensando" entrance="fade" size={70} showParticles={false} />
@@ -74,8 +94,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     paddingHorizontal: 24,
   },
-  backButton: {
+  topo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     marginBottom: 5,
+  },
+  backButton: {},
+  progresso: {
+    flex: 1,
+    gap: 4,
+  },
+  progressoTexto: {
+    fontFamily: typography.medium,
+    fontSize: 12,
+    color: colors.textoSuave,
   },
   header: {
     flexDirection: 'row',
@@ -91,7 +124,7 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: typography.regular,
     fontSize: 13,
-    color: '#8A8A8A',
+    color: colors.textoSuave,
     textAlign: 'center',
     marginBottom: 16,
   },

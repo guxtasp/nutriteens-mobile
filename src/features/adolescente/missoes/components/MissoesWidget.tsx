@@ -47,7 +47,7 @@ export default function MissoesWidget({ missao, concluida, onPress }: Props) {
           <AppText style={styles.contagemTexto}>{textoContagem(diasRestantes)}</AppText>
           <AppText style={styles.contagemAte}>· até {fimDia}/{fimMes}</AppText>
         </View>
-        <Image source={require('../../../../../assets/img/mascot/broxis-aceno.png')} style={styles.mascote} resizeMode="contain" />
+        <Image source={require('../../../../../assets/img/mascot/poses/apresentando.png')} style={styles.mascote} resizeMode="contain" />
       </View>
 
       <View style={styles.card}>
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   contagemTexto: { fontSize: 13, fontFamily: typography.bold, color: colors.primaryDark, opacity: 0.75 },
   // cabeça e mão acenando aparecem; o resto do corpo fica escondido atrás do card
   contagemAte: { fontSize: 12, fontFamily: typography.semiBold, color: colors.primaryDark, opacity: 0.6 },
-  mascote: { position: 'absolute', right: 14, top: 4, width: 92, height: 146 },
+  mascote: { position: 'absolute', right: -40, top: 4, width: 200, height: 150 },
   card: { marginTop: -22, zIndex: 2, backgroundColor: colors.primaryDark, borderRadius: 22, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
   hojeTopo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   emojiBolha: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },

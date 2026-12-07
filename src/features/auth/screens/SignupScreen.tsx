@@ -26,6 +26,7 @@ import { Checkbox } from '../../../shared/ui/Checkbox';
 import { Divider } from '../../../shared/ui/Divider';
 import { GoogleButton } from '../../../shared/ui/GoogleButton';
 import { MessageBanner } from '../../../shared/ui/MessageBanner';
+import { ErroCampo } from '../../../shared/ui/ErroCampo';
 import { CabecalhoCadastro } from '../components/CabecalhoCadastro';
 import { CampoSelecao } from '../components/CampoSelecao';
 import { SairDoCadastroModal } from '../components/SairDoCadastroModal';
@@ -45,11 +46,13 @@ import {
 } from '../utils/signupValidators';
 import {
   TOTAL_ETAPAS,
-  etapa1Erro,
-  etapa2Erro,
+  errosEtapa1,
+  errosEtapa2,
   primeiroNome,
   temDadosPreenchidos,
   type DadosCadastro,
+  type CampoCadastro,
+  type ErrosCadastro,
 } from '../utils/etapasCadastro';
 
 type Etapa = 1 | 2;
@@ -68,6 +71,8 @@ export default function SignupScreen({ navigation }: any) {
   // os links do checkbox abrem o resumo (v2.0); o texto completo fica a um toque dentro dele
   const [resumoTermosAberto, setResumoTermosAberto] = useState(false);
   const [tecladoAberto, setTecladoAberto] = useState(false);
+  // erro de cada campo, mostrado embaixo dele até a pessoa mexer no campo de novo
+  const [erros, setErros] = useState<ErrosCadastro>({});
 
   const { loading, message, type, showMessage, clearMessage, handleSignup } = useSignup();
   const { carregandoGoogle, continuarComGoogle } = useGoogleAuth(showMessage);
@@ -115,17 +120,35 @@ export default function SignupScreen({ navigation }: any) {
     };
   }, []);
 
-  // dispara a validação de um campo no onBlur e mostra o erro no toast do topo
-  function handleFieldBlur(validator: (value: string) => string | null, value: string) {
+  // valida o campo ao sair dele e mostra o erro embaixo do próprio campo (antes ia para um aviso
+  // no topo que sumia em 4 s, longe do campo). Campo vazio não é cobrado no blur: só no CONTINUAR.
+  function handleFieldBlur(campo: CampoCadastro, validator: (value: string) => string | null, value: string) {
+    if (!value.trim()) return;
     const erro = validator(value);
-    if (erro) {
-      showMessage(erro, 'error');
-    }
+    setErros((atual) => ({ ...atual, [campo]: erro ?? undefined }));
+  }
+
+  // o erro some assim que a pessoa começa a corrigir
+  function limparErro(campo: CampoCadastro) {
+    setErros((atual) => (atual[campo] ? { ...atual, [campo]: undefined } : atual));
+  }
+
+  // marca todos os campos com problema de uma vez e avisa quantos são
+  function mostrarErros(novos: ErrosCadastro): boolean {
+    const quantidade = Object.values(novos).filter(Boolean).length;
+    if (quantidade === 0) return false;
+    setErros(novos);
+    showMessage(
+      quantidade === 1 ? 'Falta ajustar 1 campo. Ele está marcado em vermelho.' : `Falta ajustar ${quantidade} campos. Eles estão marcados em vermelho.`,
+      'error'
+    );
+    return true;
   }
 
   function irParaEtapa(nova: Etapa) {
     Keyboard.dismiss();
     clearMessage();
+    setErros({});
     setEtapa(nova);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
@@ -139,9 +162,8 @@ export default function SignupScreen({ navigation }: any) {
   }
 
   function onContinuar() {
-    const erro = etapa1Erro(dados);
-    if (erro) {
-      showMessage(erro, 'error');
+    if (mostrarErros(errosEtapa1(dados))) {
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     irParaEtapa(2);
@@ -149,11 +171,7 @@ export default function SignupScreen({ navigation }: any) {
 
   async function onSubmit() {
     if (loading) return;
-    const erro = etapa2Erro(dados);
-    if (erro) {
-      showMessage(erro, 'error');
-      return;
-    }
+    if (mostrarErros(errosEtapa2(dados))) return;
     const ok = await handleSignup(dados);
     if (ok) {
       // a conta existe: o RootNavigator troca de stack sozinho, sem confirmação de saída
@@ -249,8 +267,12 @@ export default function SignupScreen({ navigation }: any) {
                     label="Nome completo"
                     placeholder="Digite o seu nome completo"
                     value={nome}
-                    onChangeText={setNome}
-                    onBlur={() => handleFieldBlur(validateNome, nome)}
+                    onChangeText={(v) => {
+                      setNome(v);
+                      limparErro('nome');
+                    }}
+                    onBlur={() => handleFieldBlur('nome', validateNome, nome)}
+                    erro={erros.nome}
                     autoCapitalize="words"
                     textContentType="name"
                   />
@@ -259,8 +281,12 @@ export default function SignupScreen({ navigation }: any) {
                 <DateInput
                   label="Data de nascimento"
                   value={dataNascimento}
-                  onChangeText={setDataNascimento}
-                  onBlur={() => handleFieldBlur(validateDataNascimento, dataNascimento)}
+                  onChangeText={(v) => {
+                    setDataNascimento(v);
+                    limparErro('dataNascimento');
+                  }}
+                  onBlur={() => handleFieldBlur('dataNascimento', validateDataNascimento, dataNascimento)}
+                  erro={erros.dataNascimento}
                 />
 
                 <CampoSelecao
@@ -268,7 +294,11 @@ export default function SignupScreen({ navigation }: any) {
                   placeholder="Selecione"
                   options={GENERO_OPTIONS}
                   value={genero}
-                  onChange={setGenero}
+                  onChange={(v) => {
+                    setGenero(v);
+                    limparErro('genero');
+                  }}
+                  erro={erros.genero}
                 />
 
                 <CampoSelecao
@@ -276,7 +306,11 @@ export default function SignupScreen({ navigation }: any) {
                   placeholder="Selecione"
                   options={TIPO_ESCOLA_OPTIONS}
                   value={tipoEscola}
-                  onChange={setTipoEscola}
+                  onChange={(v) => {
+                    setTipoEscola(v);
+                    limparErro('tipoEscola');
+                  }}
+                  erro={erros.tipoEscola}
                 />
               </>
             ) : (
@@ -290,8 +324,12 @@ export default function SignupScreen({ navigation }: any) {
                     keyboardType="email-address"
                     textContentType="emailAddress"
                     value={email}
-                    onChangeText={setEmail}
-                    onBlur={() => handleFieldBlur(validateEmail, email)}
+                    onChangeText={(v) => {
+                      setEmail(v);
+                      limparErro('email');
+                    }}
+                    onBlur={() => handleFieldBlur('email', validateEmail, email)}
+                    erro={erros.email}
                   />
                 </View>
 
@@ -300,13 +338,20 @@ export default function SignupScreen({ navigation }: any) {
                   placeholder="Crie uma senha"
                   hint={`Use pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`}
                   value={password}
-                  onChangeText={setPassword}
-                  onBlur={() => handleFieldBlur(validatePassword, password)}
+                  onChangeText={(v) => {
+                    setPassword(v);
+                    limparErro('password');
+                  }}
+                  onBlur={() => handleFieldBlur('password', validatePassword, password)}
+                  erro={erros.password}
                 />
 
                 <Checkbox
                   checked={aceitouTermos}
-                  onChange={setAceitouTermos}
+                  onChange={(v) => {
+                    setAceitouTermos(v);
+                    limparErro('aceitouTermos');
+                  }}
                   label={
                     <AppText style={styles.termsText}>
                       Li e aceito os{' '}
@@ -328,6 +373,7 @@ export default function SignupScreen({ navigation }: any) {
                     </AppText>
                   }
                 />
+                <ErroCampo mensagem={erros.aceitouTermos} />
               </>
             )}
           </Animated.View>
@@ -374,6 +420,7 @@ export default function SignupScreen({ navigation }: any) {
         onFechar={() => setResumoTermosAberto(false)}
         onConcordar={() => {
           setAceitouTermos(true);
+          limparErro('aceitouTermos');
           setResumoTermosAberto(false);
         }}
         onAbrirDocumento={(tipo) => {
